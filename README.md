@@ -22,10 +22,16 @@ bin/rails db:seed
 bin/rails server
 ```
 
-Seeded login:
+Seeded login defaults:
 
-- email: `test@gmail.com`
-- password: `password123`
+- email: `admin@example.com`
+- password: `change-me-123`
+
+You can override them while seeding:
+
+```bash
+SEED_USER_EMAIL=you@example.com SEED_USER_PASSWORD=your-password bin/rails db:seed
+```
 
 ## Invoice exports
 
