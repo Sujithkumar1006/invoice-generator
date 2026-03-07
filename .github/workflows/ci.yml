@@ -36,7 +36,12 @@ jobs:
           bundler-cache: true
 
       - name: Scan for security vulnerabilities in JavaScript dependencies
-        run: bin/importmap audit
+        run: |
+          if [ -f bin/importmap ] && [ -f config/importmap.rb ]; then
+            bin/importmap audit
+          else
+            echo "Skipping importmap audit: importmap is not configured for this app."
+          fi
 
   lint:
     runs-on: ubuntu-latest
@@ -52,4 +57,3 @@ jobs:
 
       - name: Lint code for consistent style
         run: bin/rubocop -f github
-

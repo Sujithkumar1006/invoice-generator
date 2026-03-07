@@ -86,7 +86,7 @@ class InvoiceDocx
       ]
     ]
 
-    table_xml(rows, widths: [1650, 2550, 1650, 2650])
+    table_xml(rows, widths: [ 1650, 2550, 1650, 2650 ])
   end
 
   def parties_table_xml
@@ -101,7 +101,7 @@ class InvoiceDocx
       ]
     ]
 
-    table_xml(rows, widths: [4250, 4250], cell_padding: 60, font_size: 18)
+    table_xml(rows, widths: [ 4250, 4250 ], cell_padding: 60, font_size: 18)
   end
 
   def shipment_table_xml
@@ -112,7 +112,7 @@ class InvoiceDocx
       [ label_cell("CONTAINER COUNT"), value_cell(invoice.number_of_containers), label_cell("CONTAINER NOS"), value_cell(container_summary.presence || "-") ]
     ]
 
-    table_xml(rows, widths: [1650, 2550, 1650, 2650])
+    table_xml(rows, widths: [ 1650, 2550, 1650, 2650 ])
   end
 
   def goods_table_xml
@@ -149,7 +149,7 @@ class InvoiceDocx
 
     table_xml(
       rows,
-      widths: [560, 1240, 2210, 700, 760, 790, 700, 1490],
+      widths: [ 560, 1240, 2210, 700, 760, 790, 700, 1490 ],
       header_fill: "E5E7EB",
       cell_padding: 45,
       font_size: 14
@@ -160,20 +160,20 @@ class InvoiceDocx
     rows = [
       {
         cells: [
-          multiline_cell("AMOUNT IN WORDS", [amount_in_words]),
+          multiline_cell("AMOUNT IN WORDS", [ amount_in_words ]),
           multiline_cell("BANK DETAILS", bank_lines)
         ]
       },
       {
         cells: [
-          multiline_cell("DECLARATION", [DECLARATION_TEXT]),
+          multiline_cell("DECLARATION", [ DECLARATION_TEXT ]),
           multiline_cell("FOR #{business.name.to_s.upcase}", signature_lines)
         ],
         height: 1200
       }
     ]
 
-    table_xml(rows, widths: [4250, 4250], cell_padding: 60, font_size: 16)
+    table_xml(rows, widths: [ 4250, 4250 ], cell_padding: 60, font_size: 16)
   end
 
   def exporter_lines
@@ -353,7 +353,7 @@ class InvoiceDocx
   end
 
   def titled_paragraph_xml(title, body, align:, size:)
-    runs = [text_run_xml(title.to_s, bold: true, size: size)]
+    runs = [ text_run_xml(title.to_s, bold: true, size: size) ]
     unless body.to_s.empty?
       runs << "<w:r><w:br/></w:r>"
       body.to_s.split("\n", -1).each_with_index do |line, index|
