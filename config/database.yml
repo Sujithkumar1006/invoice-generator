@@ -9,6 +9,7 @@ default: &default
 
 development:
   <<: *default
+  url: <%= ENV["DEV_DATABASE_URL"].presence %>
   adapter: sqlite3
   timeout: 5000
   database: storage/development.sqlite3
