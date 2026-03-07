@@ -1,0 +1,24 @@
+<% content_for :title, "Sign In" %>
+
+<section class="auth-shell">
+  <div class="auth-card">
+    <div>
+      <h1>Sign in</h1>
+      <p class="auth-copy">Use your email address and password to access the application.</p>
+    </div>
+
+    <%= form_with url: login_path, class: "auth-form" do |form| %>
+      <label>
+        <span>Email</span>
+        <%= form.email_field :email, required: true, autofocus: true, autocomplete: "email" %>
+      </label>
+
+      <label>
+        <span>Password</span>
+        <%= form.password_field :password, required: true, autocomplete: "current-password" %>
+      </label>
+
+      <%= form.submit "Sign in", class: "primary-button" %>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,160 @@
+<% content_for :title, (@invoice.invoice_number.presence || "Invoice") %>
+
+<section class="invoice-screen">
+  <div class="invoice-toolbar">
+    <div class="table-actions">
+      <%= link_to root_path, class: "ghost-button ghost-button-compact" do %>
+        Back
+      <% end %>
+      <%= link_to "Edit", edit_invoice_path(@invoice), class: "ghost-button ghost-button-compact" %>
+      <details class="download-menu">
+        <summary class="ghost-button ghost-button-compact">Download</summary>
+        <div class="download-menu-panel">
+          <%= link_to "PDF", download_invoice_path(@invoice, format_type: "pdf"), class: "download-menu-link" %>
+          <span class="download-menu-link download-menu-link-disabled" aria-disabled="true">DOC</span>
+        </div>
+      </details>
+    </div>
+
+    <%= button_to logout_path, method: :delete, class: "icon-button", title: "Sign out", aria: { label: "Sign out" } do %>
+      <span aria-hidden="true">[x]</span>
+    <% end %>
+  </div>
+
+  <div class="invoice-canvas">
+    <header class="invoice-sheet-header">
+      <div class="invoice-sheet-business">
+        <p class="invoice-sheet-label">Exporter</p>
+        <h1><%= @invoice.business.name %></h1>
+        <p>
+          <%= @invoice.business.address_line_1 %>
+          <% if @invoice.business.address_line_2.present? %>
+            <br><%= @invoice.business.address_line_2 %>
+          <% end %>
+          <br><%= @invoice.business.city %>, <%= @invoice.business.state %> <%= @invoice.business.pincode %>
+          <br><%= @invoice.business.country %>
+        </p>
+      </div>
+
+      <div class="invoice-sheet-title">
+        <p><%= @invoice.invoice_number %></p>
+      </div>
+
+      <div class="invoice-sheet-meta">
+        <div>
+          <span>Invoice Date</span>
+          <strong><%= @invoice.invoice_date.strftime("%b %-d, %Y") %></strong>
+        </div>
+        <div>
+          <span>Buyer Order</span>
+          <strong><%= @invoice.buyer_order_number %></strong>
+        </div>
+        <div>
+          <span>Buyer Order Date</span>
+          <strong><%= @invoice.buyer_order_date.strftime("%b %-d, %Y") %></strong>
+        </div>
+        <div>
+          <span>Currency</span>
+          <strong><%= @invoice.currency %></strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="invoice-party-grid">
+      <article class="invoice-block">
+        <p class="invoice-sheet-label">Consignee</p>
+        <strong><%= @invoice.consignee_name %></strong>
+        <p>
+          <%= @invoice.consignee_address_line_1 %>
+          <% if @invoice.consignee_address_line_2.present? %>
+            <br><%= @invoice.consignee_address_line_2 %>
+          <% end %>
+          <br><%= @invoice.consignee_city %>
+          <br><%= @invoice.consignee_country %>
+        </p>
+      </article>
+
+      <article class="invoice-block">
+        <p class="invoice-sheet-label">Notify Party</p>
+        <strong><%= @invoice.notify_party_name %></strong>
+        <p>
+          <%= @invoice.notify_party_address_line_1 %>
+          <% if @invoice.notify_party_address_line_2.present? %>
+            <br><%= @invoice.notify_party_address_line_2 %>
+          <% end %>
+          <br><%= @invoice.notify_party_city %>
+          <br><%= @invoice.notify_party_country %>
+        </p>
+      </article>
+    </section>
+
+    <section class="invoice-block">
+      <div class="invoice-detail-grid">
+        <div><span>Pre-Carriage By</span><strong><%= @invoice.pre_carriage_by %></strong></div>
+        <div><span>Mode of Shipment</span><strong><%= @invoice.mode_of_shipment %></strong></div>
+        <div><span>Port of Loading</span><strong><%= @invoice.port_of_loading %></strong></div>
+        <div><span>Port of Discharge</span><strong><%= @invoice.port_of_discharge %></strong></div>
+        <div><span>Final Destination</span><strong><%= @invoice.final_destination %></strong></div>
+        <div><span>Country of Origin</span><strong><%= @invoice.country_of_origin %></strong></div>
+        <div><span>Vessel Number</span><strong><%= @invoice.vessel_number %></strong></div>
+        <div><span>Payment Terms</span><strong><%= @invoice.payment_terms %></strong></div>
+        <div><span>Container No.</span><strong><%= @invoice.invoice_containers.map(&:container_no).join(", ") %></strong></div>
+        <div><span>Container Count</span><strong><%= @invoice.number_of_containers %></strong></div>
+      </div>
+    </section>
+
+    <section class="invoice-block invoice-goods-block">
+      <table class="invoice-goods-table">
+        <thead>
+          <tr>
+            <th>Package No.</th>
+            <th>Packaging</th>
+            <th>Description</th>
+            <th>HSN</th>
+            <th>Qty (MT)</th>
+            <th>Rate</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @invoice.invoice_items.each do |item| %>
+            <tr>
+              <td><%= item.package_count %></td>
+              <td><%= item.packaging_kind %></td>
+              <td><%= item.goods_description %></td>
+              <td><%= item.hsn_code %></td>
+              <td><%= item.quantity_mt %></td>
+              <td><%= number_with_precision(item.rate, precision: 2) %> <%= @invoice.currency %></td>
+              <td><%= number_with_precision(item.amount, precision: 2) %> <%= @invoice.currency %></td>
+            </tr>
+          <% end %>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6">Total</td>
+            <td><%= number_with_precision(@invoice.total_amount, precision: 2) %> <%= @invoice.currency %></td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <footer class="invoice-sheet-footer">
+      <section class="invoice-block">
+        <p class="invoice-sheet-label">Bank Details</p>
+        <div class="invoice-bank-grid">
+          <div><span>Bank</span><strong><%= @invoice.business.bank_detail.bank_name %></strong></div>
+          <div><span>Account No.</span><strong><%= @invoice.business.bank_detail.account_number %></strong></div>
+          <div><span>IFSC</span><strong><%= @invoice.business.bank_detail.ifsc_code %></strong></div>
+          <div><span>Branch</span><strong><%= @invoice.business.bank_detail.branch %></strong></div>
+          <div><span>SWIFT</span><strong><%= @invoice.business.bank_detail.swift_code %></strong></div>
+        </div>
+      </section>
+
+      <section class="invoice-signature">
+        <p class="invoice-sheet-label">For <%= @invoice.business.name %></p>
+        <div class="invoice-signature-line"></div>
+        <p>Authorized Signatory</p>
+      </section>
+    </footer>
+  </div>
+</section>

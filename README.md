@@ -1,0 +1,76 @@
+# Document Extractor
+
+Rails app for creating, editing, previewing, and exporting invoice documents.
+
+## Local setup
+
+```bash
+bundle install
+bin/rails db:prepare
+bin/rails db:seed
+bin/rails server
+```
+
+Seeded login:
+
+- email: `test@gmail.com`
+- password: `password123`
+
+## GitHub push
+
+This repo now ignores local databases, logs, temp files, and `config/master.key`.
+
+If this folder is not yet a git repo:
+
+```bash
+git init
+git branch -M main
+git add .
+git commit -m "Prepare app for Render deployment"
+git remote add origin <your-github-repo-url>
+git push -u origin main
+```
+
+If it is already a git repo:
+
+```bash
+git add .
+git commit -m "Prepare app for Render deployment"
+git push origin main
+```
+
+## Render deployment
+
+This repo includes:
+
+- `render.yaml`
+- `bin/render-build.sh`
+
+The app uses:
+
+- SQLite in `development` and `test`
+- PostgreSQL in `production` via `DATABASE_URL`
+
+Deployment steps:
+
+1. Push the repo to GitHub.
+2. In Render, create a new Blueprint from the repo.
+3. Set `RAILS_MASTER_KEY` in Render using your local `config/master.key`.
+4. Render will provision:
+   - a free web service
+   - a free PostgreSQL database
+
+Build/start configuration:
+
+- Build command: `./bin/render-build.sh`
+- Start command: `bundle exec puma -C config/puma.rb`
+
+Notes:
+
+- Free Render web services spin down after idle time.
+- Free Render Postgres expires after 30 days unless upgraded.
+
+Sources:
+
+- https://render.com/docs/free
+- https://render.com/docs/deploy-rails-6-7

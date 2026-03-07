@@ -1,0 +1,21 @@
+<% content_for :title, "New Consignee" %>
+
+<section class="auth-shell">
+  <div class="auth-card auth-card-wide">
+    <div class="card-toolbar">
+      <%= link_to consignees_path, class: "ghost-button ghost-button-compact" do %>
+        Back
+      <% end %>
+
+      <%= button_to logout_path, method: :delete, class: "icon-button", title: "Sign out", aria: { label: "Sign out" } do %>
+        <span aria-hidden="true">[x]</span>
+      <% end %>
+    </div>
+
+    <p class="auth-eyebrow">Master Data</p>
+    <h1>New Consignee</h1>
+    <p class="auth-copy">Create a reusable consignee record with notify party details.</p>
+
+    <%= render "form", consignee: @consignee, submit_label: "Save Consignee" %>
+  </div>
+</section>

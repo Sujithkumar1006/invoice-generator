@@ -1,0 +1,54 @@
+<% content_for :title, "Consignees" %>
+
+<section class="auth-shell">
+  <div class="auth-card auth-card-wide">
+    <div class="card-toolbar">
+      <%= link_to root_path, class: "ghost-button ghost-button-compact" do %>
+        Back
+      <% end %>
+
+      <%= button_to logout_path, method: :delete, class: "icon-button", title: "Sign out", aria: { label: "Sign out" } do %>
+        <span aria-hidden="true">[x]</span>
+      <% end %>
+    </div>
+
+    <div class="section-header">
+      <div>
+        <p class="auth-eyebrow">Master Data</p>
+        <h1>Consignees</h1>
+        <p class="auth-copy">Save consignee and notify party details once, then reuse them across invoices.</p>
+      </div>
+      <%= link_to "Add Consignee", new_consignee_path, class: "primary-button" %>
+    </div>
+
+    <% if @consignees.any? %>
+      <div class="detail-grid">
+        <% @consignees.each do |consignee| %>
+          <section class="json-panel">
+            <div class="section-header">
+              <div>
+                <h2><%= consignee.name %></h2>
+                <p class="auth-copy"><%= [ consignee.city, consignee.country ].reject(&:blank?).join(", ") %></p>
+              </div>
+              <div class="table-actions">
+                <%= link_to "Edit", edit_consignee_path(consignee), class: "table-link" %>
+                <%= button_to "Delete", consignee_path(consignee), method: :delete, class: "table-link button-link", form: { data: { turbo_confirm: "Delete this consignee?" } } %>
+              </div>
+            </div>
+
+            <p><strong>Address:</strong> <%= [ consignee.address_line_1, consignee.address_line_2, consignee.city, consignee.country ].reject(&:blank?).join(", ") %></p>
+
+            <h3>Notify Party</h3>
+            <p><strong>Name:</strong> <%= consignee.notify_party_name %></p>
+            <p><strong>Address:</strong> <%= [ consignee.notify_party_address_line_1, consignee.notify_party_address_line_2, consignee.notify_party_city, consignee.notify_party_country ].reject(&:blank?).join(", ") %></p>
+          </section>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <h3>No consignees yet</h3>
+        <p>Create a saved consignee before making reusable invoice selections.</p>
+      </div>
+    <% end %>
+  </div>
+</section>

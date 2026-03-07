@@ -1,0 +1,69 @@
+<% if consignee.errors.any? %>
+  <div class="flash alert">
+    <strong>Fix the highlighted issues.</strong>
+    <ul class="error-list">
+      <% consignee.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: consignee, class: "invoice-form" do |form| %>
+  <section class="form-section">
+    <h2>Consignee</h2>
+    <div class="form-grid">
+      <label>
+        <span>Name</span>
+        <%= form.text_field :name, required: true %>
+      </label>
+      <label>
+        <span>City</span>
+        <%= form.text_field :city, required: true %>
+      </label>
+      <label>
+        <span>Address Line 1</span>
+        <%= form.text_field :address_line_1, required: true %>
+      </label>
+      <label>
+        <span>Address Line 2</span>
+        <%= form.text_field :address_line_2 %>
+      </label>
+      <label class="field-span-2">
+        <span>Country</span>
+        <%= form.text_field :country, required: true %>
+      </label>
+    </div>
+  </section>
+
+  <section class="form-section">
+    <h2>Notify Party</h2>
+    <div class="form-grid">
+      <label>
+        <span>Name</span>
+        <%= form.text_field :notify_party_name, required: true %>
+      </label>
+      <label>
+        <span>City</span>
+        <%= form.text_field :notify_party_city, required: true %>
+      </label>
+      <label>
+        <span>Address Line 1</span>
+        <%= form.text_field :notify_party_address_line_1, required: true %>
+      </label>
+      <label>
+        <span>Address Line 2</span>
+        <%= form.text_field :notify_party_address_line_2 %>
+      </label>
+      <label class="field-span-2">
+        <span>Country</span>
+        <%= form.text_field :notify_party_country, required: true %>
+      </label>
+    </div>
+  </section>
+
+  <div class="page-actions">
+    <%= link_to "Cancel", consignees_path, class: "ghost-button" %>
+    <%= form.submit submit_label, class: "primary-button" %>
+  </div>
+<% end %>

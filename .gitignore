@@ -1,0 +1,17 @@
+/.bundle
+/.env
+/.env.*
+/.ruby-lsp
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/storage/*.sqlite3
+/storage/*.sqlite3-*
+/storage/*.sqlite3-journal
+/vendor/bundle
+/node_modules
+/coverage
+/config/master.key
+/config/credentials/*.key
+.DS_Store

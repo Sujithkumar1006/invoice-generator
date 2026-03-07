@@ -1,0 +1,127 @@
+<% content_for :title, "Home" %>
+
+<section class="auth-shell">
+  <div class="auth-card auth-card-wide">
+    <div class="card-toolbar card-toolbar-end">
+      <%= button_to logout_path, method: :delete, class: "icon-button", title: "Sign out", aria: { label: "Sign out" } do %>
+        <span aria-hidden="true">[x]</span>
+      <% end %>
+    </div>
+
+    <h1 class="auth-eyebrow">Welcome</h1>
+    <p class="auth-copy">Signed in as <strong><%= current_user.email %></strong>.</p>
+
+    <div class="business-summary">
+      <h2>Business</h2>
+      <dl>
+        <div class="business-tile business-tile-wide">
+          <dt>Name</dt>
+          <dd><%= current_user.business.name %></dd>
+        </div>
+        <div class="business-tile business-tile-wide">
+          <dt>Address</dt>
+          <dd>
+            <span><%= current_user.business.address_line_1 %></span>
+            <% if current_user.business.address_line_2.present? %>
+              <br>
+              <span><%= current_user.business.address_line_2 %></span>
+            <% end %>
+            <br>
+            <span><%= current_user.business.city %>, <%= current_user.business.state %></span>
+            <br>
+            <span><%= current_user.business.pincode %></span>
+            <br>
+            <span><%= current_user.business.country %></span>
+          </dd>
+        </div>
+        <div class="business-tile">
+          <dt>GST</dt>
+          <dd><%= current_user.business.gst_number %></dd>
+        </div>
+        <div class="business-tile">
+          <dt>IEC</dt>
+          <dd><%= current_user.business.iec_number %></dd>
+        </div>
+        <div class="business-tile business-tile-wide">
+          <dt>Bank Details</dt>
+          <dd>
+            <span><strong>Bank:</strong> <%= current_user.business.bank_detail.bank_name %></span>
+            <br>
+            <span><strong>Account No:</strong> <%= current_user.business.bank_detail.account_number %></span>
+            <br>
+            <span><strong>IFSC:</strong> <%= current_user.business.bank_detail.ifsc_code %></span>
+            <br>
+            <span><strong>Branch:</strong> <%= current_user.business.bank_detail.branch %></span>
+            <br>
+            <span><strong>SWIFT:</strong> <%= current_user.business.bank_detail.swift_code %></span>
+          </dd>
+        </div>
+        <div class="business-tile">
+          <dt>Invoice Code</dt>
+          <dd><%= "#{current_user.business.invoice_business_code}-#{current_user.business.invoice_series_code}" %></dd>
+        </div>
+        <div class="business-tile">
+          <dt>Next Sequence</dt>
+          <dd><%= current_user.business.next_invoice_sequence %></dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="invoice-section">
+      <div class="section-header">
+        <div>
+          <h2>Invoices</h2>
+          <p class="auth-copy">Saved invoices for <strong><%= current_user.business.name %></strong>.</p>
+        </div>
+        <div class="table-actions">
+          <%= link_to "Manage Consignees", consignees_path, class: "ghost-button" %>
+          <%= link_to "Create Invoice", new_invoice_path, class: "primary-button" %>
+        </div>
+      </div>
+
+      <% if @invoices.any? %>
+        <div class="table-wrap">
+          <table class="invoice-table">
+            <thead>
+              <tr>
+                <th>Invoice Number</th>
+                <th>Invoice Date</th>
+                <th>Created By</th>
+                <th>Created At</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @invoices.each do |invoice| %>
+                <tr>
+                  <td><%= invoice.invoice_number.presence || "Pending" %></td>
+                  <td><%= invoice.invoice_date.strftime("%b %-d, %Y") %></td>
+                  <td><%= invoice.user.email %></td>
+                  <td><%= invoice.created_at.strftime("%b %-d, %Y %l:%M %p") %></td>
+                  <td>
+                    <div class="table-actions">
+                      <%= link_to "View", invoice_path(invoice), class: "table-link" %>
+                      <details class="download-menu">
+                        <summary class="ghost-button ghost-button-compact">Download</summary>
+                        <div class="download-menu-panel">
+                          <%= link_to "PDF", download_invoice_path(invoice, format_type: "pdf"), class: "download-menu-link" %>
+                          <span class="download-menu-link download-menu-link-disabled" aria-disabled="true">DOC</span>
+                        </div>
+                      </details>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="empty-state">
+          <h3>No invoices yet</h3>
+          <p>Create the first saved invoice record for this business.</p>
+        </div>
+      <% end %>
+    </div>
+
+  </div>
+</section>

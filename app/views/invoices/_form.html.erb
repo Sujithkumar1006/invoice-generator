@@ -1,0 +1,263 @@
+<% content_for :head do %>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const addButton = document.querySelector("[data-add-container]");
+      const containerList = document.querySelector("[data-container-list]");
+      const template = document.querySelector("#invoice-container-template");
+
+      if (addButton && containerList && template) {
+        addButton.addEventListener("click", function () {
+          const index = Number(containerList.dataset.nextIndex || "0");
+          const html = template.innerHTML.replace(/__INDEX__/g, String(index));
+          containerList.insertAdjacentHTML("beforeend", html);
+          containerList.dataset.nextIndex = String(index + 1);
+        });
+      }
+
+      const select = document.querySelector("[data-consignee-select]");
+      const details = document.querySelector("[data-consignee-details]");
+
+      if (!select || !details) return;
+
+      const fallback = details.innerHTML;
+
+      const updateConsigneeDetails = function () {
+        const selected = select.options[select.selectedIndex];
+        const consignee = selected ? selected.dataset.consignee : "";
+        const notify = selected ? selected.dataset.notify : "";
+
+        if (!consignee && !notify) {
+          details.innerHTML = fallback;
+          return;
+        }
+
+        details.innerHTML = "<div class=\"business-tile business-tile-wide\"><dt>Consignee</dt><dd>" + consignee + "</dd></div><div class=\"business-tile business-tile-wide\"><dt>Notify Party</dt><dd>" + notify + "</dd></div>";
+      };
+
+      select.addEventListener("change", updateConsigneeDetails);
+      updateConsigneeDetails();
+    });
+  </script>
+<% end %>
+
+<section class="auth-shell">
+  <div class="auth-card auth-card-wide">
+    <div class="card-toolbar">
+      <%= link_to root_path, class: "ghost-button ghost-button-compact" do %>
+        Back
+      <% end %>
+
+      <%= button_to logout_path, method: :delete, class: "icon-button", title: "Sign out", aria: { label: "Sign out" } do %>
+        <span aria-hidden="true">[x]</span>
+      <% end %>
+    </div>
+
+    <p class="auth-eyebrow">Invoices</p>
+    <h1><%= title %></h1>
+    <p class="auth-copy"><%= copy %></p>
+
+    <% if invoice.errors.any? %>
+      <div class="flash alert">
+        <strong>Fix the highlighted issues.</strong>
+        <ul class="error-list">
+          <% invoice.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: invoice, class: "invoice-form" do |form| %>
+      <section class="form-section">
+        <h2>Header</h2>
+        <div class="form-grid">
+          <label>
+            <span>Invoice Date</span>
+            <%= form.date_field :invoice_date %>
+          </label>
+          <label>
+            <span>Currency</span>
+            <%= form.select :currency,
+                            options_for_select(
+                              Invoice::CURRENCIES.map { |code, name| [ "#{code} - #{name}", code ] },
+                              form.object.currency
+                            ),
+                            { include_blank: true } %>
+          </label>
+          <label>
+            <span>Buyer Order Number</span>
+            <%= form.text_field :buyer_order_number %>
+          </label>
+          <label>
+            <span>Buyer Order Date</span>
+            <%= form.date_field :buyer_order_date %>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-header">
+          <div>
+            <h2>Consignee</h2>
+            <p class="auth-copy">Choose a saved consignee. Notify party details come from the same master record.</p>
+          </div>
+          <%= link_to "Add Consignee", new_consignee_path, class: "ghost-button" %>
+        </div>
+
+        <% if consignees.any? %>
+          <label>
+            <span>Saved Consignee</span>
+            <%= form.select :consignee_id,
+                            options_for_select(
+                              consignees.map do |consignee|
+                                [
+                                  consignee.display_name,
+                                  consignee.id,
+                                  {
+                                    data: {
+                                      consignee: [ consignee.name, consignee.address_line_1, consignee.address_line_2, consignee.city, consignee.country ].reject(&:blank?).join("<br>"),
+                                      notify: [ consignee.notify_party_name, consignee.notify_party_address_line_1, consignee.notify_party_address_line_2, consignee.notify_party_city, consignee.notify_party_country ].reject(&:blank?).join("<br>")
+                                    }
+                                  }
+                                ]
+                              end,
+                              form.object.consignee_id
+                            ),
+                            { include_blank: true },
+                            { data: { consignee_select: true } } %>
+          </label>
+
+          <div class="business-summary preview-summary">
+            <dl data-consignee-details>
+              <div class="business-tile business-tile-wide">
+                <dt>Selection</dt>
+                <dd>Choose a consignee to preview its consignee and notify party details.</dd>
+              </div>
+            </dl>
+          </div>
+        <% else %>
+          <div class="flash alert">
+            <strong>No saved consignees available.</strong>
+            Create a consignee first, then return to this invoice.
+          </div>
+        <% end %>
+      </section>
+
+      <section class="form-section">
+        <h2>Shipment</h2>
+        <div class="form-grid">
+          <label>
+            <span>Pre-Carriage By</span>
+            <%= form.text_field :pre_carriage_by %>
+          </label>
+          <label>
+            <span>Country of Origin</span>
+            <%= form.text_field :country_of_origin %>
+          </label>
+          <label>
+            <span>Payment Terms</span>
+            <%= form.text_field :payment_terms %>
+          </label>
+          <label>
+            <span>Mode of Shipment</span>
+            <%= form.text_field :mode_of_shipment %>
+          </label>
+          <label>
+            <span>Vessel Number</span>
+            <%= form.text_field :vessel_number %>
+          </label>
+          <label>
+            <span>Port of Loading</span>
+            <%= form.text_field :port_of_loading %>
+          </label>
+          <label>
+            <span>Port of Discharge</span>
+            <%= form.text_field :port_of_discharge %>
+          </label>
+          <label>
+            <span>Final Destination</span>
+            <%= form.text_field :final_destination %>
+          </label>
+          <label>
+            <span>Number of Containers</span>
+            <%= form.text_field :number_of_containers %>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-header">
+          <div>
+            <h2>Container Numbers</h2>
+            <p class="auth-copy">Add each container number as a separate entry.</p>
+          </div>
+          <button type="button" class="ghost-button" data-add-container>Add Container</button>
+        </div>
+
+        <div class="container-stack" data-container-list data-next-index="<%= invoice.invoice_containers.length %>">
+          <%= form.fields_for :invoice_containers, invoice.invoice_containers_for_form do |container_fields| %>
+            <div class="container-row">
+              <%= container_fields.hidden_field :id if container_fields.object.persisted? %>
+              <label>
+                <span>Container No</span>
+                <%= container_fields.text_field :container_no %>
+              </label>
+            </div>
+          <% end %>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2>Goods</h2>
+        <div class="goods-stack">
+          <%= form.fields_for :invoice_items, invoice.invoice_items_for_form do |item_fields| %>
+            <div class="form-grid goods-grid">
+              <%= item_fields.hidden_field :id if item_fields.object.persisted? %>
+              <label>
+                <span>No of Containers </span>
+                <%= item_fields.text_field :package_count %>
+              </label>
+              <label>
+                <span>No's & Kind of Packaging</span>
+                <%= item_fields.text_field :packaging_kind %>
+              </label>
+              <label>
+                <span>HSN Code</span>
+                <%= item_fields.text_field :hsn_code %>
+              </label>
+              <label>
+                <span>Description of Goods</span>
+                <%= item_fields.text_area :goods_description, rows: 4 %>
+              </label>
+              <label>
+                <span>Gross Quantity in MT</span>
+                <%= item_fields.text_field :gross_quantity %>
+              </label>
+              <label>
+                <span>Net Quantity in MT</span>
+                <%= item_fields.text_field :quantity_mt %>
+              </label>
+              <label>
+                <span>Rate</span>
+                <%= item_fields.number_field :rate, step: "0.01", min: 0 %>
+              </label>
+            </div>
+          <% end %>
+        </div>
+      </section>
+
+      <div class="page-actions">
+        <%= form.submit(invoice.persisted? ? "Update Invoice" : "Save Invoice", class: "primary-button") %>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<template id="invoice-container-template">
+  <div class="container-row">
+    <label>
+      <span>Container No</span>
+      <input type="text" name="invoice[invoice_containers_attributes][__INDEX__][container_no]">
+    </label>
+  </div>
+</template>
