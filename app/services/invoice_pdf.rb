@@ -39,7 +39,8 @@ class InvoicePdf
     pdf.table(
       [
         [ "INVOICE NO", invoice.invoice_number, "DATE", formatted_date(invoice.invoice_date) ],
-        [ "BUYER'S ORDER NO", invoice.buyer_order_number, "CURRENCY", invoice.currency ]
+        [ "BUYER'S ORDER NO", invoice.buyer_order_number, "CURRENCY", invoice.currency ],
+        [ "LUT NO", business.lut_number.presence || "-", "", "" ]
       ],
       width: pdf.bounds.width,
       cell_style: base_cell_style(pdf),
@@ -106,10 +107,10 @@ class InvoicePdf
     rows << [ { content: "Total", colspan: 7, align: :right, font_style: :bold }, money(invoice.total_amount) ]
 
     pdf.table(
-      [ [ "NO. OF\nCONTAINERS", "NO'S & KIND OF\nPACKAGING", "DESCRIPTION OF GOODS", "HSN\nCODE", "NET QTY\n(MT)", "GROSS QTY\n(MT)", "RATE", "AMOUNT" ] ] + rows,
+      [ [ "NO. OF\nCONTAINERS", "NO'S & KIND OF\nPACKAGING", "DESCRIPTION OF GOODS", "HSN\nCODE", "NET QTY\n(MT)", "GROSS QTY\n(MT)", "RATE(#{invoice.currency})", "AMOUNT" ] ] + rows,
       header: true,
       cell_style: base_cell_style(pdf).merge(valign: :top, padding: 4, size: 8),
-      column_widths: [ 38, 82, 145, 42, 50, 52, 48, 66 ]
+      column_widths: [ 65, 82, 100, 49, 45, 45, 48, 72 ]
     ) do
       row(0).font_style = :bold
       row(0).background_color = "E5E7EB"
@@ -134,6 +135,7 @@ class InvoicePdf
       cell_style: base_cell_style(pdf).merge(valign: :top, padding: 8)
     ) do
       cells.borders = [ :top, :bottom, :left, :right ]
+      row(1).height = 120
     end
   end
 
@@ -188,10 +190,6 @@ class InvoicePdf
 
   def signature_lines
     [
-      "",
-      "",
-      "",
-      "",
       "AUTHORIZED SIGNATORY"
     ]
   end

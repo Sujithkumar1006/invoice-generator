@@ -14,6 +14,7 @@ class Invoice < ApplicationRecord
   accepts_nested_attributes_for :invoice_containers, reject_if: :blank_invoice_container?
   accepts_nested_attributes_for :invoice_items, reject_if: :blank_invoice_item?
 
+  validates :consignee, presence: true
   validates :invoice_number, uniqueness: { scope: :business_id }, allow_blank: true
   validates :currency, inclusion: { in: CURRENCIES.keys }, allow_blank: true
 

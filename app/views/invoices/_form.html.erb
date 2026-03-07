@@ -46,10 +46,6 @@
       <%= link_to root_path, class: "ghost-button ghost-button-compact" do %>
         Back
       <% end %>
-
-      <%= button_to logout_path, method: :delete, class: "icon-button", title: "Sign out", aria: { label: "Sign out" } do %>
-        <span aria-hidden="true">[x]</span>
-      <% end %>
     </div>
 
     <p class="auth-eyebrow">Invoices</p>
@@ -124,7 +120,7 @@
                               form.object.consignee_id
                             ),
                             { include_blank: true },
-                            { data: { consignee_select: true } } %>
+                            { data: { consignee_select: true }, required: true } %>
           </label>
 
           <div class="business-summary preview-summary">

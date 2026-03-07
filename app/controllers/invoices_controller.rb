@@ -50,8 +50,12 @@ class InvoicesController < ApplicationController
                 filename: "#{download_filename}.pdf",
                 type: "application/pdf",
                 disposition: :attachment
-    when "doc"
-      redirect_to root_path, alert: "DOC download is not implemented yet."
+    when "doc", "docx"
+      docx = InvoiceDocx.new(@invoice).render
+      send_data docx,
+                filename: "#{download_filename}.docx",
+                type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                disposition: :attachment
     else
       redirect_to root_path, alert: "Unsupported download format."
     end
@@ -107,7 +111,7 @@ class InvoicesController < ApplicationController
   end
 
   def download_filename
-    @invoice.invoice_number.to_s.parameterize.presence || "invoice"
+   (@invoice.invoice_number.to_s.parameterize.presence || "invoice").upcase
   end
 
   def load_consignees

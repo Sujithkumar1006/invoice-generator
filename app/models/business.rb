@@ -3,6 +3,7 @@ class Business < ApplicationRecord
   has_many :invoices, dependent: :restrict_with_exception
   has_many :users, dependent: :restrict_with_exception
   has_one :bank_detail, dependent: :destroy
+  accepts_nested_attributes_for :bank_detail
 
   validates :name, :address_line_1, :city, :state, :pincode, :country, presence: true
   validates :gst_number, :iec_number, presence: true

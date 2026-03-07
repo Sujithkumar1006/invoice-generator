@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
   root "home#show"
+  resource :business, only: %i[edit update]
   resources :consignees, except: :show
   resources :invoices, only: %i[new create show edit update] do
     member do

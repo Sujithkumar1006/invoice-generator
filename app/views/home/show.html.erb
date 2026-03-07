@@ -3,16 +3,21 @@
 <section class="auth-shell">
   <div class="auth-card auth-card-wide">
     <div class="card-toolbar card-toolbar-end">
-      <%= button_to logout_path, method: :delete, class: "icon-button", title: "Sign out", aria: { label: "Sign out" } do %>
-        <span aria-hidden="true">[x]</span>
-      <% end %>
+      <%= button_to "Sign out", logout_path, method: :delete, class: "ghost-button ghost-button-compact" %>
     </div>
 
     <h1 class="auth-eyebrow">Welcome</h1>
     <p class="auth-copy">Signed in as <strong><%= current_user.email %></strong>.</p>
 
     <div class="business-summary">
-      <h2>Business</h2>
+      <div class="section-header">
+        <div>
+          <h2>Business</h2>
+        </div>
+        <div class="table-actions">
+          <%= link_to "Edit Business", edit_business_path, class: "ghost-button" %>
+        </div>
+      </div>
       <dl>
         <div class="business-tile business-tile-wide">
           <dt>Name</dt>
@@ -64,6 +69,10 @@
           <dt>Next Sequence</dt>
           <dd><%= current_user.business.next_invoice_sequence %></dd>
         </div>
+        <div class="business-tile business-tile-wide">
+          <dt>LUT Number</dt>
+          <dd><%= current_user.business.lut_number.presence || "-" %></dd>
+        </div>
       </dl>
     </div>
 
@@ -105,7 +114,7 @@
                         <summary class="ghost-button ghost-button-compact">Download</summary>
                         <div class="download-menu-panel">
                           <%= link_to "PDF", download_invoice_path(invoice, format_type: "pdf"), class: "download-menu-link" %>
-                          <span class="download-menu-link download-menu-link-disabled" aria-disabled="true">DOC</span>
+                          <%= link_to "DOCX", download_invoice_path(invoice, format_type: "docx"), class: "download-menu-link" %>
                         </div>
                       </details>
                     </div>

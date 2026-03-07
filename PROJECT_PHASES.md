@@ -80,9 +80,9 @@ Current flow in the app:
 
 Current missing steps:
 
-11. preview invoice in final format
-12. export PDF
-13. export DOCX
+11. keep preview and export layouts aligned as invoice fields evolve
+12. add automated coverage for export flows
+13. improve the invoice form UX for adding multiple goods rows dynamically
 
 ## Invoice Numbering Idea
 
@@ -121,12 +121,17 @@ Already supported:
 - multiple goods rows
 - currency and item rates
 - computed line amount and invoice total on show page
+- visual invoice preview
+- PDF export
+- DOCX export
+- business and bank-detail editing
+- LUT field on invoice entry and exports
 
 Not yet supported:
 
-- visual preview matching the final invoice
-- PDF export
-- DOCX export
+- automated coverage for preview/export flows
+- exact parity between HTML preview and export layouts over time
+- add-goods-row UI for invoice items in the browser
 
 ## Why Phase-by-Phase Delivery
 
@@ -199,6 +204,7 @@ Delivered:
 - structured business address fields
 - bank fields split into a dedicated table
 - dashboard top section showing business details
+- business/bank-detail edit screen
 
 Current business fields:
 - name
@@ -301,6 +307,7 @@ Delivered:
   - rate
 - invoice currency
 - computed line amount and invoice total on show page
+- gross quantity per item
 
 ### Phase 5C: Consignee Master Data
 Status: `Completed`
@@ -366,9 +373,9 @@ Fields:
 - invoice_number
 - invoice_date
 - currency
+- lut_number
 - buyer_order_number
 - buyer_order_date
-- other_references
 - consignee_name
 - consignee_address_line_1
 - consignee_address_line_2
@@ -381,7 +388,6 @@ Fields:
 - notify_party_country
 - pre_carriage_by
 - country_of_origin
-- terms_of_delivery
 - mode_of_shipment
 - payment_terms
 - vessel_number
@@ -389,6 +395,13 @@ Fields:
 - port_of_discharge
 - final_destination
 - number_of_containers
+
+### InvoiceContainer
+Status: `Completed`
+
+Fields:
+- invoice_id
+- container_no
 
 ### Consignee
 Status: `Completed`
@@ -416,67 +429,33 @@ Fields:
 - goods_description
 - hsn_code
 - quantity_mt
+- gross_quantity
 - rate
 
-## Pending Phases
+## Current Improvement Areas
 
-### Phase 6: Invoice Preview
+### Export/Preview Parity
+Status: `In Progress`
+
+Scope:
+- keep HTML preview, PDF, and DOCX layouts aligned
+- carry new invoice fields consistently across all renderers
+- continue tightening export layout details
+
+### Test Coverage
 Status: `Pending`
 
-Goal:
-- render a preview page that visually matches the target invoice format closely
+Scope:
+- add automated coverage for invoice create/update flows
+- add coverage for PDF and DOCX download paths
+- add regression coverage for business/bank-detail editing
 
-Planned scope:
-- build the one-page invoice layout in HTML
-- use normalized `Invoice` and `InvoiceItem` data
-- show business fixed data and invoice document data in final arrangement
-- prepare the layout for later PDF export
-
-### Phase 7: Exact PDF Export
+### Invoice Form UX
 Status: `Pending`
 
-Goal:
-- generate a PDF that matches the sample invoice format as closely as possible
-
-Planned scope:
-- export from saved invoice data
-- use the preview/final layout as the basis
-- ensure business data and multiple goods rows are rendered correctly
-
-### Phase 8: DOCX Export
-Status: `Pending`
-
-Goal:
-- generate Word download for the same invoice data
-
-Planned scope:
-- export `.docx`
-- use the same saved invoice and item data as PDF
-- preserve document content and section structure
-
-### Phase 9: Export UX
-Status: `Pending`
-
-Goal:
-- make preview and export usable from invoice pages
-
-Planned scope:
-- preview action
-- PDF download action
-- DOCX download action
-- export actions from invoice show page
-
-### Phase 10: Hardening
-Status: `Pending`
-
-Goal:
-- stabilize validation, authorization, and UX edges
-
-Planned scope:
-- tighten invoice validation rules
-- improve error states
-- ensure business scoping on every invoice path
-- polish dashboard and invoice UI
+Scope:
+- add browser UI for dynamically adding multiple goods rows
+- reduce manual friction in invoice entry
 
 ## Seeded Local Data
 
@@ -487,6 +466,7 @@ Current seed includes:
 - 1 bank detail
 - 1 user: `test@gmail.com`
 - 1 sample invoice
+- 4 sample consignees
 
 ## Current Overall Status
 
@@ -496,6 +476,9 @@ Current seed includes:
 - invoice numbering: `Completed`
 - normalized invoice schema: `Completed`
 - multi-goods support: `Completed`
-- invoice preview: `Pending`
-- PDF export: `Pending`
-- DOCX export: `Pending`
+- invoice preview: `Completed`
+- PDF export: `Completed`
+- DOCX export: `Completed`
+- business settings editing: `Completed`
+- export/layout parity: `In Progress`
+- automated flow coverage: `Pending`

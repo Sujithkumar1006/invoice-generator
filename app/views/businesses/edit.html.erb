@@ -1,0 +1,118 @@
+<% content_for :title, "Edit Business" %>
+
+<section class="auth-shell">
+  <div class="auth-card auth-card-wide">
+    <div class="card-toolbar">
+      <%= link_to root_path, class: "ghost-button ghost-button-compact" do %>
+        Back
+      <% end %>
+    </div>
+
+    <p class="auth-eyebrow">Business</p>
+    <h1>Edit Business Details</h1>
+    <p class="auth-copy">Update exporter and bank information used across invoices.</p>
+
+    <% if @business.errors.any? || @business.bank_detail&.errors&.any? %>
+      <div class="flash alert">
+        <strong>Fix the highlighted issues.</strong>
+        <ul class="error-list">
+          <% @business.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+          <% @business.bank_detail&.errors&.full_messages&.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @business, url: business_path, method: :patch, class: "invoice-form" do |form| %>
+      <section class="form-section">
+        <h2>Business Details</h2>
+        <div class="form-grid">
+          <label>
+            <span>Name</span>
+            <%= form.text_field :name %>
+          </label>
+          <label>
+            <span>Address Line 1</span>
+            <%= form.text_field :address_line_1 %>
+          </label>
+          <label>
+            <span>Address Line 2</span>
+            <%= form.text_field :address_line_2 %>
+          </label>
+          <label>
+            <span>City</span>
+            <%= form.text_field :city %>
+          </label>
+          <label>
+            <span>State</span>
+            <%= form.text_field :state %>
+          </label>
+          <label>
+            <span>Pincode</span>
+            <%= form.text_field :pincode %>
+          </label>
+          <label>
+            <span>Country</span>
+            <%= form.text_field :country %>
+          </label>
+          <label>
+            <span>GST Number</span>
+            <%= form.text_field :gst_number %>
+          </label>
+          <label>
+            <span>IEC Number</span>
+            <%= form.text_field :iec_number %>
+          </label>
+          <label>
+            <span>Invoice Business Code</span>
+            <%= form.text_field :invoice_business_code %>
+          </label>
+          <label>
+            <span>Invoice Series Code</span>
+            <%= form.text_field :invoice_series_code %>
+          </label>
+          <label>
+            <span>LUT Number</span>
+            <%= form.text_field :lut_number %>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2>Bank Details</h2>
+        <%= form.fields_for :bank_detail do |bank_fields| %>
+          <%= bank_fields.hidden_field :id if bank_fields.object.persisted? %>
+          <div class="form-grid">
+            <label>
+              <span>Bank Name</span>
+              <%= bank_fields.text_field :bank_name %>
+            </label>
+            <label>
+              <span>Account Number</span>
+              <%= bank_fields.text_field :account_number %>
+            </label>
+            <label>
+              <span>IFSC Code</span>
+              <%= bank_fields.text_field :ifsc_code %>
+            </label>
+            <label>
+              <span>Branch</span>
+              <%= bank_fields.text_field :branch %>
+            </label>
+            <label>
+              <span>SWIFT Code</span>
+              <%= bank_fields.text_field :swift_code %>
+            </label>
+          </div>
+        <% end %>
+      </section>
+
+      <div class="page-actions">
+        <%= form.submit "Save Business Details", class: "primary-button" %>
+      </div>
+    <% end %>
+  </div>
+</section>

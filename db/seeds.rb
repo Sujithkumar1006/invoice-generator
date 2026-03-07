@@ -16,6 +16,7 @@ business = Business.create!(
   iec_number: "DGAPPTTA4K",
   invoice_business_code: "SCS",
   invoice_series_code: "EX",
+  lut_number: "LUT-2025-26-001",
   next_invoice_sequence: 4
 )
 

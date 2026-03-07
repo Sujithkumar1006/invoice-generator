@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_03_07_055549) do
+ActiveRecord::Schema[7.2].define(version: 2026_03_07_113000) do
   create_table "bank_details", force: :cascade do |t|
     t.integer "business_id", null: false
     t.string "bank_name", null: false
@@ -38,6 +38,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_07_055549) do
     t.string "state", null: false
     t.string "pincode", null: false
     t.string "country", null: false
+    t.string "lut_number", default: "", null: false
   end
 
   create_table "consignees", force: :cascade do |t|

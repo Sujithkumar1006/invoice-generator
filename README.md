@@ -2,6 +2,17 @@
 
 Rails app for creating, editing, previewing, and exporting invoice documents.
 
+## Current status
+
+The app currently supports:
+
+- email/password login
+- business-scoped invoice management
+- saved consignee records
+- invoice create, edit, preview, and history
+- PDF download
+- DOCX download
+
 ## Local setup
 
 ```bash
@@ -15,6 +26,16 @@ Seeded login:
 
 - email: `test@gmail.com`
 - password: `password123`
+
+## Invoice exports
+
+Each saved invoice can be downloaded in:
+
+- `PDF`
+- `DOCX`
+
+The DOCX export is generated from the saved invoice data in `app/services/invoice_docx.rb`.
+If invoice fields change, update both export services so the PDF and DOCX stay aligned.
 
 ## GitHub push
 

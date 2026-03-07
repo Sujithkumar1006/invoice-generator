@@ -11,14 +11,11 @@
         <summary class="ghost-button ghost-button-compact">Download</summary>
         <div class="download-menu-panel">
           <%= link_to "PDF", download_invoice_path(@invoice, format_type: "pdf"), class: "download-menu-link" %>
-          <span class="download-menu-link download-menu-link-disabled" aria-disabled="true">DOC</span>
+          <%= link_to "DOCX", download_invoice_path(@invoice, format_type: "docx"), class: "download-menu-link" %>
         </div>
       </details>
     </div>
 
-    <%= button_to logout_path, method: :delete, class: "icon-button", title: "Sign out", aria: { label: "Sign out" } do %>
-      <span aria-hidden="true">[x]</span>
-    <% end %>
   </div>
 
   <div class="invoice-canvas">
@@ -56,6 +53,10 @@
         <div>
           <span>Currency</span>
           <strong><%= @invoice.currency %></strong>
+        </div>
+        <div>
+          <span>LUT Number</span>
+          <strong><%= @invoice.business.lut_number.presence || "-" %></strong>
         </div>
       </div>
     </header>
